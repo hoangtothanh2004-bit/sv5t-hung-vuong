@@ -505,7 +505,6 @@ export default function App() {
                 onUpdateStudent={handleUpdateSingleStudent}
                 selectedCategory={studentCategory}
                 onSelectCategory={setStudentCategory}
-                onOpenMenu={() => setIsNavDrawerOpen(true)}
               />
             )}
 

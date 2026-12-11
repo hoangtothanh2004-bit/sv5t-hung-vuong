@@ -116,6 +116,16 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(0, 91, 170, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 88% 22%, rgba(14, 165, 233, 0.08) 0%, transparent 38%),
+    radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.05) 0%, transparent 45%);
+}
+
+[data-theme="dark"] .app-container {
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(0, 119, 204, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 88% 22%, rgba(56, 189, 248, 0.1) 0%, transparent 40%);
 }
 
 .main-content {
@@ -123,7 +133,7 @@ body {
   max-width: 1440px;
   width: 100%;
   margin: 0 auto;
-  padding: 24px 24px 60px;
+  padding: 28px 24px 96px;
 }
 
 /* Navbar */
@@ -361,26 +371,374 @@ body {
   margin: 14px 6px;
 }
 
-.student-menu-hint-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  background: var(--primary-light);
-  border: 1px dashed rgba(0, 91, 170, 0.35);
-  border-radius: var(--radius-md);
-  color: var(--text-main);
-  font-size: 0.84rem;
-  line-height: 1.45;
-  text-align: left;
-  cursor: pointer;
-  transition: all 0.15s ease;
+/* =========================================================
+   STUDENT HERO IDENTITY CARD & FLOATING ROLE SWITCH BAR
+   ========================================================= */
+.student-hero-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: fadeIn 0.3s ease;
 }
 
-.student-menu-hint-btn:hover {
-  border-color: var(--primary);
+.student-hero-cover {
+  position: relative;
+  background: var(--banner-gradient);
+  padding: 22px 28px 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  overflow: hidden;
+}
+
+.student-hero-cover::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  right: -40px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.student-hero-cover::after {
+  content: '';
+  position: absolute;
+  bottom: -70px;
+  left: 18%;
+  width: 240px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.student-hero-org-pill,
+.student-hero-council-pill {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+}
+
+.student-hero-org-pill {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.student-hero-body {
+  padding: 0 28px 26px;
+}
+
+.student-hero-identity {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  margin-top: -34px;
+  margin-bottom: 22px;
+  position: relative;
+  z-index: 2;
+}
+
+.student-hero-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.student-hero-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--bg-card);
+  box-shadow: 0 8px 20px rgba(0, 91, 170, 0.22);
+  background: var(--bg-card);
+}
+
+.student-hero-online-dot {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--success);
+  border: 2.5px solid var(--bg-card);
+}
+
+.student-hero-title-block {
+  flex: 1;
+  min-width: 0;
+  padding-top: 38px;
+}
+
+.student-hero-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.student-hero-name {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.student-hero-year-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: var(--radius-full);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.student-hero-meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.student-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.student-meta-chip strong {
+  color: var(--text-main);
+}
+
+.student-meta-chip-faculty {
+  color: var(--primary);
+  font-weight: 700;
+  background: var(--primary-light);
+  border-color: rgba(0, 91, 170, 0.18);
+}
+
+.student-info-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.student-info-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.student-info-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  border-color: rgba(0, 91, 170, 0.3);
+}
+
+.student-info-tile-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.student-info-tile-icon.tile-blue {
   background: rgba(0, 91, 170, 0.12);
+  color: #005baa;
+}
+
+.student-info-tile-icon.tile-purple {
+  background: rgba(99, 102, 241, 0.12);
+  color: #4f46e5;
+}
+
+.student-info-tile-icon.tile-green {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+.student-info-tile-icon.tile-amber {
+  background: rgba(245, 158, 11, 0.14);
+  color: #d97706;
+}
+
+.student-info-tile-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.student-info-tile-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.student-info-tile-value {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-top: 2px;
+}
+
+.student-union-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 13px 18px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--primary-light) 0%, var(--bg-subtle) 100%);
+  border: 1px solid rgba(0, 91, 170, 0.18);
+}
+
+.student-union-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.student-union-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.student-position-badge {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--primary);
+  background: var(--bg-card);
+  border: 1px solid rgba(0, 91, 170, 0.25);
+  padding: 4px 13px;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-xs);
+}
+
+.student-party-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 13px;
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+}
+
+.student-party-badge.is-member {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--success);
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+/* Floating Role Switcher Dock */
+.floating-role-bar {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-xl);
+  max-width: calc(100vw - 24px);
+}
+
+[data-theme="dark"] .floating-role-bar {
+  background: rgba(19, 28, 46, 0.92);
+}
+
+.floating-role-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 0 6px 0 8px;
+  white-space: nowrap;
+}
+
+.role-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.role-pill-btn:hover {
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+.role-pill-btn.active {
+  background: var(--primary-gradient);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 91, 170, 0.35);
+}
+
+@media (max-width: 960px) {
+  .student-info-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .brand-logos {
@@ -2347,7 +2705,84 @@ body {
 
   /* Main Container */
   .main-content {
-    padding: 12px 10px 60px !important;
+    padding: 12px 10px 84px !important;
+  }
+
+  /* Student Hero Card Mobile */
+  .student-hero-card {
+    border-radius: 16px;
+  }
+
+  .student-hero-cover {
+    padding: 14px 14px 40px;
+    gap: 8px;
+  }
+
+  .student-hero-org-pill,
+  .student-hero-council-pill {
+    font-size: 0.72rem;
+    padding: 5px 10px;
+  }
+
+  .student-hero-body {
+    padding: 0 14px 16px;
+  }
+
+  .student-hero-identity {
+    gap: 12px;
+    margin-top: -28px;
+    margin-bottom: 16px;
+  }
+
+  .student-hero-avatar {
+    width: 66px;
+    height: 66px;
+    border-width: 3px;
+  }
+
+  .student-hero-title-block {
+    padding-top: 30px;
+  }
+
+  .student-hero-name {
+    font-size: 1.2rem;
+  }
+
+  .student-info-tiles {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .student-info-tile {
+    padding: 10px 12px;
+  }
+
+  .student-union-bar {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  /* Floating Role Bar Mobile */
+  .floating-role-bar {
+    bottom: 10px;
+    padding: 5px 6px;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .floating-role-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .floating-role-label {
+    display: none;
+  }
+
+  .role-pill-btn {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    gap: 5px;
   }
 
   /* Review Header Card */

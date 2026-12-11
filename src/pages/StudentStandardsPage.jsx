@@ -18,9 +18,13 @@ import {
   Save,
   Calendar,
   ArrowLeft,
-  Menu,
   Users,
-  Star
+  Star,
+  User,
+  Phone,
+  Mail,
+  Sparkles,
+  Building2
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { STANDARDS, CATEGORIES, COLLECTIVE_STANDARDS, STAR_JAN_STANDARDS } from '../data/criteriaData';
@@ -32,8 +36,7 @@ export default function StudentStandardsPage({
   student, 
   onUpdateStudent, 
   selectedCategory = null, 
-  onSelectCategory,
-  onOpenMenu
+  onSelectCategory
 }) {
   const [selectedAcademicYear, setSelectedAcademicYear] = useState('2026 - 2027');
   const [activeModalItem, setActiveModalItem] = useState(null);
@@ -235,153 +238,135 @@ export default function StudentStandardsPage({
     return <Award size={18} />;
   };
 
+  const isPartyMember =
+    student.unionStatus?.toLowerCase().includes('đảng') ||
+    student.isPartyMember === 'Có';
+
   return (
-    <div className="student-standards-wrap" style={{ maxWidth: '1180px', margin: '0 auto' }}>
+    <div className="student-standards-wrap" style={{ maxWidth: '1080px', margin: '0 auto' }}>
       
-      {/* Trang đầu khi đăng nhập: Chỉ hiển thị phần thông tin sinh viên */}
+      {/* Trang đầu khi đăng nhập: Chỉ hiển thị phần thông tin sinh viên với bố cục sinh động */}
       {!selectedCategory && (
-        <>
-          <div className="card" style={{ padding: '22px 28px', borderLeft: '5px solid var(--primary)', marginBottom: '16px' }}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '12px 20px'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', minWidth: 0, flex: '1 1 380px' }}>
-                <img 
-                  src={student.avatar || DEFAULT_AVATAR} 
-                  alt={student.name}
-                  style={{
-                    width: '62px',
-                    height: '62px',
-                    borderRadius: '50%',
-                    objectFit: 'cover',
-                    border: '2.5px solid var(--primary)',
-                    boxShadow: 'var(--shadow-sm)',
-                    flexShrink: 0
-                  }}
-                />
-                <div style={{ minWidth: 0 }}>
-                  <h2 style={{ fontSize: '1.35rem', fontWeight: '800', color: 'var(--text-main)', lineHeight: '1.2' }}>
-                    {student.name}
-                  </h2>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '4px', lineHeight: '1.4' }}>
-                    Mã sinh viên: <strong>{student.studentCode}</strong> • Lớp: <strong>{student.className}</strong> • <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>{student.facultyName}</span>
-                  </p>
-                </div>
-              </div>
-
-              <div style={{ 
-                fontSize: '0.84rem', 
-                color: 'var(--text-muted)', 
-                flexShrink: 0,
-                whiteSpace: 'nowrap'
-              }}>
-                Hội đồng xét chọn: <strong style={{ color: 'var(--primary)' }}>Hội sinh viên trường Đại học Hùng Vương</strong>
-              </div>
+        <div className="student-hero-card">
+          {/* Top Gradient Cover */}
+          <div className="student-hero-cover">
+            <div className="student-hero-cover-left">
+              <span className="student-hero-org-pill">
+                <Sparkles size={14} />
+                <span>Hội Sinh viên Trường Đại học Hùng Vương</span>
+              </span>
             </div>
-
-            {/* Basic Student Info Details */}
-            <div style={{
-              marginTop: '16px',
-              paddingTop: '16px',
-              borderTop: '1px solid var(--border-color)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '12px',
-              fontSize: '0.85rem'
-            }}>
-              {/* Hàng 1: Ngày sinh, Dân tộc, Điện thoại, Email */}
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                gap: '10px 18px',
-                alignItems: 'center'
-              }}>
-                <div>
-                  <span style={{ color: 'var(--text-muted)' }}>Ngày sinh: </span>
-                  <strong style={{ color: 'var(--text-main)' }}>{student.dob}</strong>
-                </div>
-                <div>
-                  <span style={{ color: 'var(--text-muted)' }}>Dân tộc: </span>
-                  <strong style={{ color: 'var(--text-main)' }}>{student.ethnicity}</strong>
-                </div>
-                <div>
-                  <span style={{ color: 'var(--text-muted)' }}>Điện thoại: </span>
-                  <strong style={{ color: 'var(--text-main)' }}>{student.phone}</strong>
-                </div>
-                <div style={{ wordBreak: 'break-all' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Email: </span>
-                  <strong style={{ color: 'var(--text-main)' }}>{student.email}</strong>
-                </div>
-              </div>
-
-              {/* Hàng 2: Chức vụ Đoàn, Hội & Đảng viên */}
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '10px 20px',
-                background: 'var(--bg-subtle)',
-                padding: '10px 16px',
-                borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--border-color)'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 320px' }}>
-                  <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>Chức vụ Đoàn, Hội:</span>
-                  <span style={{
-                    fontWeight: '700',
-                    color: 'var(--primary)',
-                    background: 'var(--primary-light)',
-                    padding: '3px 12px',
-                    borderRadius: '6px',
-                    display: 'inline-block',
-                    lineHeight: '1.4'
-                  }}>
-                    {student.position || 'Hội viên'}
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Đảng viên:</span>
-                  <span style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    padding: '2px 12px',
-                    borderRadius: '12px',
-                    fontSize: '0.8rem',
-                    fontWeight: '700',
-                    background: student.unionStatus?.toLowerCase().includes('đảng') || student.isPartyMember === 'Có' 
-                      ? 'rgba(16, 185, 129, 0.12)' 
-                      : 'var(--bg-card)',
-                    color: student.unionStatus?.toLowerCase().includes('đảng') || student.isPartyMember === 'Có' 
-                      ? 'var(--success)' 
-                      : 'var(--text-muted)',
-                    border: `1px solid ${student.unionStatus?.toLowerCase().includes('đảng') || student.isPartyMember === 'Có' ? 'rgba(16, 185, 129, 0.4)' : 'var(--border-color)'}`
-                  }}>
-                    {student.unionStatus?.toLowerCase().includes('đảng') ? 'Có' : (student.isPartyMember || 'Không')}
-                  </span>
-                </div>
-              </div>
+            <div className="student-hero-council-pill">
+              <Building2 size={14} />
+              <span>Hội đồng xét chọn: <strong>Hội sinh viên trường Đại học Hùng Vương</strong></span>
             </div>
           </div>
 
-          {onOpenMenu && (
-            <button
-              type="button"
-              onClick={onOpenMenu}
-              className="student-menu-hint-btn"
-            >
-              <Menu size={16} color="var(--primary)" style={{ flexShrink: 0 }} />
-              <span>
-                Nhấn biểu tượng <strong>☰</strong> ở góc trên cùng bên trái để lựa chọn xét chọn <strong>Sinh viên 5 tốt</strong>, <strong>Tập thể SV5T</strong> hoặc <strong>Sao Tháng Giêng</strong>.
-              </span>
-            </button>
-          )}
-        </>
+          {/* Card Body */}
+          <div className="student-hero-body">
+            {/* Avatar & Name Row */}
+            <div className="student-hero-identity">
+              <div className="student-hero-avatar-wrap">
+                <img 
+                  src={student.avatar || DEFAULT_AVATAR} 
+                  alt={student.name}
+                  className="student-hero-avatar"
+                />
+                <span className="student-hero-online-dot" title="Tài khoản đang hoạt động" />
+              </div>
+
+              <div className="student-hero-title-block">
+                <div className="student-hero-name-row">
+                  <h2 className="student-hero-name">{student.name}</h2>
+                  <span className="student-hero-year-badge">
+                    <GraduationCap size={13} />
+                    <span>{student.year || 'Sinh viên HVU'}</span>
+                  </span>
+                </div>
+
+                <div className="student-hero-meta-chips">
+                  <span className="student-meta-chip">
+                    Mã SV: <strong>{student.studentCode}</strong>
+                  </span>
+                  <span className="student-meta-chip">
+                    Lớp: <strong>{student.className}</strong>
+                  </span>
+                  <span className="student-meta-chip student-meta-chip-faculty">
+                    {student.facultyName}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* 4 Info Tiles Grid */}
+            <div className="student-info-tiles">
+              <div className="student-info-tile">
+                <div className="student-info-tile-icon tile-blue">
+                  <Calendar size={17} />
+                </div>
+                <div className="student-info-tile-content">
+                  <span className="student-info-tile-label">Ngày sinh</span>
+                  <strong className="student-info-tile-value">{student.dob}</strong>
+                </div>
+              </div>
+
+              <div className="student-info-tile">
+                <div className="student-info-tile-icon tile-purple">
+                  <User size={17} />
+                </div>
+                <div className="student-info-tile-content">
+                  <span className="student-info-tile-label">Dân tộc</span>
+                  <strong className="student-info-tile-value">{student.ethnicity}</strong>
+                </div>
+              </div>
+
+              <div className="student-info-tile">
+                <div className="student-info-tile-icon tile-green">
+                  <Phone size={17} />
+                </div>
+                <div className="student-info-tile-content">
+                  <span className="student-info-tile-label">Điện thoại</span>
+                  <strong className="student-info-tile-value">{student.phone}</strong>
+                </div>
+              </div>
+
+              <div className="student-info-tile">
+                <div className="student-info-tile-icon tile-amber">
+                  <Mail size={17} />
+                </div>
+                <div className="student-info-tile-content">
+                  <span className="student-info-tile-label">Email</span>
+                  <strong className="student-info-tile-value" style={{ wordBreak: 'break-word' }}>
+                    {student.email}
+                  </strong>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Union & Party Status Strip */}
+            <div className="student-union-bar">
+              <div className="student-union-item">
+                <div className="student-union-label">
+                  <Award size={16} color="var(--primary)" />
+                  <span>Chức vụ Đoàn, Hội:</span>
+                </div>
+                <span className="student-position-badge">
+                  {student.position || 'Hội viên'}
+                </span>
+              </div>
+
+              <div className="student-union-item">
+                <div className="student-union-label">
+                  <ShieldCheck size={16} color={isPartyMember ? 'var(--success)' : 'var(--text-muted)'} />
+                  <span>Đảng viên:</span>
+                </div>
+                <span className={`student-party-badge ${isPartyMember ? 'is-member' : ''}`}>
+                  {isPartyMember ? 'Có' : (student.isPartyMember || 'Không')}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Khi đã chọn 1 danh mục xét chọn từ menu 3 gạch */}

@@ -3,12 +3,13 @@ import { Users, GraduationCap, ShieldAlert } from 'lucide-react';
 
 export default function QuickRoleSwitch({ currentUser, onSwitchRole }) {
   return (
-    <div className="floating-role-bar">
-      <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted)', paddingLeft: '8px' }}>
+    <div className="floating-role-bar" role="region" aria-label="Chuyển vai trò nhanh">
+      <span className="floating-role-label">
         Chuyển vai trò:
       </span>
       
       <button 
+        type="button"
         className={`role-pill-btn ${currentUser.role === 'teacher' ? 'active' : ''}`}
         onClick={() => onSwitchRole('teacher')}
         title="Đăng nhập với vai trò Giảng viên / Hội đồng chấm hồ sơ"
@@ -18,6 +19,7 @@ export default function QuickRoleSwitch({ currentUser, onSwitchRole }) {
       </button>
 
       <button 
+        type="button"
         className={`role-pill-btn ${currentUser.role === 'student' ? 'active' : ''}`}
         onClick={() => onSwitchRole('student')}
         title="Đăng nhập với vai trò Sinh viên nộp minh chứng"
@@ -27,6 +29,7 @@ export default function QuickRoleSwitch({ currentUser, onSwitchRole }) {
       </button>
 
       <button 
+        type="button"
         className={`role-pill-btn ${currentUser.role === 'admin' ? 'active' : ''}`}
         onClick={() => onSwitchRole('admin')}
         title="Đăng nhập với vai trò Quản trị viên Đoàn - Hội trường"
