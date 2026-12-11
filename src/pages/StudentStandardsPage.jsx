@@ -372,55 +372,28 @@ export default function StudentStandardsPage({
       {/* Khi đã chọn 1 danh mục xét chọn từ menu 3 gạch */}
       {selectedCategory && (
         <>
-          <div className="card student-category-header" style={{ padding: '16px 22px', borderLeft: '5px solid var(--primary)', marginBottom: '18px' }}>
-            <div className="student-category-header-inner">
-              <div className="student-category-title-wrap">
-                {onSelectCategory && (
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-sm"
-                    onClick={() => onSelectCategory(null)}
-                    title="Quay lại trang thông tin sinh viên"
-                    style={{ flexShrink: 0 }}
-                  >
-                    <ArrowLeft size={15} />
-                    <span>Thông tin</span>
-                  </button>
-                )}
-
-                <div className="student-category-icon-box">
-                  {getCategoryIcon(selectedCategory)}
-                </div>
-
-                <div style={{ minWidth: 0 }}>
-                  <h2 style={{ fontSize: '1.12rem', fontWeight: '800', color: 'var(--text-main)', lineHeight: '1.25' }}>
-                    {activeCategoryObj?.name}
-                  </h2>
-                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                    {activeCategoryObj?.desc}
-                  </p>
-                </div>
-              </div>
+          <div className="card student-category-header">
+            <div className="student-category-top-row">
+              {onSelectCategory && (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm student-back-btn"
+                  onClick={() => onSelectCategory(null)}
+                  title="Quay lại trang thông tin sinh viên"
+                >
+                  <ArrowLeft size={15} />
+                  <span>Thông tin</span>
+                </button>
+              )}
 
               {/* Lựa chọn Năm học xét chọn */}
               <div className="student-year-pill">
-                <Calendar size={16} color="var(--primary)" style={{ flexShrink: 0 }} />
-                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: '600', whiteSpace: 'nowrap' }}>
-                  Năm học xét chọn:
-                </span>
+                <Calendar size={15} color="var(--primary)" style={{ flexShrink: 0 }} />
+                <span className="student-year-label">Năm học:</span>
                 <select
                   value={selectedAcademicYear}
                   onChange={(e) => setSelectedAcademicYear(e.target.value)}
-                  style={{
-                    border: 'none',
-                    background: 'transparent',
-                    fontWeight: '800',
-                    fontSize: '0.86rem',
-                    color: 'var(--primary)',
-                    cursor: 'pointer',
-                    outline: 'none',
-                    padding: '0 2px'
-                  }}
+                  className="student-year-select"
                   title="Chọn năm học xét chọn danh hiệu để xem và nộp hồ sơ"
                 >
                   {ACADEMIC_YEARS.map(yr => (
@@ -431,29 +404,33 @@ export default function StudentStandardsPage({
                 </select>
               </div>
             </div>
+
+            <div className="student-category-title-wrap">
+              <div className="student-category-icon-box">
+                {getCategoryIcon(selectedCategory)}
+              </div>
+
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <h2 className="student-category-name">
+                  {activeCategoryObj?.name}
+                </h2>
+                <p className="student-category-desc">
+                  {activeCategoryObj?.desc}
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* Instructional alert for students */}
-          <div style={{
-            background: 'var(--primary-light)',
-            border: '1px solid rgba(0, 91, 170, 0.2)',
-            borderRadius: 'var(--radius-md)',
-            padding: '12px 18px',
-            marginBottom: '22px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            fontSize: '0.86rem',
-            color: 'var(--text-main)'
-          }}>
-            <Info size={20} color="var(--primary)" style={{ flexShrink: 0 }} />
+          <div className="student-guide-alert">
+            <Info size={18} color="var(--primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
               <strong>Hướng dẫn nộp hồ sơ năm học {selectedAcademicYear}:</strong> Sinh viên theo dõi từng tiêu chuẩn, tải lên đúng tệp minh chứng theo cột <em>"Yêu cầu minh chứng"</em> và điền nội dung vào cột <em>"Giải trình"</em>. Đối với phần <em>"Đạt thêm 01 trong các tiêu chí sau"</em>, chỉ cần hoàn thành tối thiểu 01 tiêu chí để đạt chuẩn.
             </div>
           </div>
 
           {/* 4-Column Table Matrix (Item 5 & Image 5) */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '26px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
         {currentStandards.map((std, sIdx) => {
           const evidences = student.evidences?.[std.code] || [];
 
@@ -470,6 +447,7 @@ export default function StudentStandardsPage({
                 padding: 0,
                 overflow: 'hidden',
                 border: '1px solid var(--border-color)',
+                borderLeft: `4px solid ${std.color || 'var(--primary)'}`,
                 boxShadow: 'var(--shadow-sm)'
               }}
             >
@@ -505,21 +483,17 @@ export default function StudentStandardsPage({
               <div className="criteria-table-wrap">
                 <table className="criteria-matrix-table">
                   <thead>
-                    <tr style={{
-                      background: 'var(--bg-card)',
-                      borderBottom: '2px solid var(--border-color)',
-                      color: 'var(--text-main)'
-                    }}>
-                      <th style={{ padding: '12px 16px', width: '38%', fontWeight: '700' }}>
+                    <tr className="criteria-thead-row">
+                      <th style={{ width: '35%' }}>
                         Tiêu chuẩn cụ thể
                       </th>
-                      <th style={{ padding: '12px 16px', width: '28%', fontWeight: '700' }}>
+                      <th style={{ width: '26%' }}>
                         Yêu cầu minh chứng
                       </th>
-                      <th style={{ padding: '12px 16px', width: '14%', fontWeight: '700', textAlign: 'center' }}>
+                      <th style={{ width: '15%', textAlign: 'center' }}>
                         Kết quả
                       </th>
-                      <th style={{ padding: '12px 16px', width: '20%', fontWeight: '700' }}>
+                      <th style={{ width: '24%' }}>
                         Giải trình
                       </th>
                     </tr>

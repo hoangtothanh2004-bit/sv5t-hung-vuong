@@ -123,11 +123,10 @@ export default function Navbar({
               </span>
             </div>
 
-            {/* Mobile Compact Brand Text */}
+            {/* Mobile Compact Brand Text (2 crisp lines, no truncation) */}
             <div className="brand-text-mobile">
-              <span className="brand-mobile-title">
-                HỘI SINH VIÊN HVU
-              </span>
+              <span className="brand-mobile-org">HỘI SINH VIÊN</span>
+              <span className="brand-mobile-title">ĐH HÙNG VƯƠNG</span>
             </div>
           </div>
 
