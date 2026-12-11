@@ -99,12 +99,20 @@ export default function Navbar({
             >
               {/* Logo Trường Đại học Hùng Vương */}
               <div className="logo-badge logo-badge-school" title="Trường Đại học Hùng Vương">
-                <img src={logoTruong} alt="Logo Trường Đại học Hùng Vương" />
+                <img 
+                  src={logoTruong} 
+                  alt="Logo Trường Đại học Hùng Vương" 
+                  onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = './logo-truong.png'; }}
+                />
               </div>
 
               {/* Logo Hội Sinh Viên */}
               <div className="logo-badge" title="Hội Sinh viên Việt Nam - HVU">
-                <img src={logoHoiSinhVien} alt="Logo Hội Sinh viên Việt Nam" />
+                <img 
+                  src={logoHoiSinhVien} 
+                  alt="Logo Hội Sinh viên Việt Nam" 
+                  onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = './logo-hoisinhvien.png'; }}
+                />
               </div>
             </div>
 
@@ -117,8 +125,8 @@ export default function Navbar({
 
             {/* Mobile Compact Brand Text */}
             <div className="brand-text-mobile">
-              <span className="brand-mobile-title" style={{ fontSize: '0.9rem' }}>
-                HỘI SINH VIÊN ĐH HÙNG VƯƠNG
+              <span className="brand-mobile-title">
+                HỘI SINH VIÊN HVU
               </span>
             </div>
           </div>

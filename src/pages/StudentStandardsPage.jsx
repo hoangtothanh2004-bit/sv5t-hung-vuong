@@ -330,7 +330,7 @@ export default function StudentStandardsPage({
                 </div>
               </div>
 
-              <div className="student-info-tile">
+              <div className="student-info-tile student-info-tile-email">
                 <div className="student-info-tile-icon tile-amber">
                   <Mail size={17} />
                 </div>
@@ -372,15 +372,9 @@ export default function StudentStandardsPage({
       {/* Khi đã chọn 1 danh mục xét chọn từ menu 3 gạch */}
       {selectedCategory && (
         <>
-          <div className="card" style={{ padding: '16px 22px', borderLeft: '5px solid var(--primary)', marginBottom: '18px' }}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '12px 16px'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 320px', minWidth: 0 }}>
+          <div className="card student-category-header" style={{ padding: '16px 22px', borderLeft: '5px solid var(--primary)', marginBottom: '18px' }}>
+            <div className="student-category-header-inner">
+              <div className="student-category-title-wrap">
                 {onSelectCategory && (
                   <button
                     type="button"
@@ -394,17 +388,7 @@ export default function StudentStandardsPage({
                   </button>
                 )}
 
-                <div style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: 'var(--radius-md)',
-                  background: 'var(--primary-light)',
-                  color: 'var(--primary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0
-                }}>
+                <div className="student-category-icon-box">
                   {getCategoryIcon(selectedCategory)}
                 </div>
 
@@ -419,16 +403,8 @@ export default function StudentStandardsPage({
               </div>
 
               {/* Lựa chọn Năm học xét chọn */}
-              <div style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: 'var(--bg-subtle)',
-                padding: '7px 14px',
-                borderRadius: 'var(--radius-full)',
-                border: '1.5px solid var(--border-color)'
-              }}>
-                <Calendar size={16} color="var(--primary)" />
+              <div className="student-year-pill">
+                <Calendar size={16} color="var(--primary)" style={{ flexShrink: 0 }} />
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: '600', whiteSpace: 'nowrap' }}>
                   Năm học xét chọn:
                 </span>
@@ -489,7 +465,7 @@ export default function StudentStandardsPage({
           return (
             <div 
               key={std.id}
-              className="card"
+              className="card criteria-standard-card"
               style={{
                 padding: 0,
                 overflow: 'hidden',
@@ -498,16 +474,7 @@ export default function StudentStandardsPage({
               }}
             >
               {/* Standard Header */}
-              <div style={{
-                padding: '16px 20px',
-                background: 'var(--bg-subtle)',
-                borderBottom: '1px solid var(--border-color)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '12px'
-              }}>
+              <div className="criteria-standard-header">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <div style={{
                     width: '38px',
@@ -518,11 +485,12 @@ export default function StudentStandardsPage({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontWeight: '800'
+                    fontWeight: '800',
+                    flexShrink: 0
                   }}>
                     {getStandardIcon(sIdx)}
                   </div>
-                  <div>
+                  <div style={{ minWidth: 0 }}>
                     <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--text-main)' }}>
                       Tiêu chuẩn {sIdx + 1}: {std.name}
                     </h3>
@@ -533,14 +501,9 @@ export default function StudentStandardsPage({
                 </div>
               </div>
 
-              {/* 4-Column Table */}
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{
-                  width: '100%',
-                  borderCollapse: 'collapse',
-                  fontSize: '0.88rem',
-                  textAlign: 'left'
-                }}>
+              {/* 4-Column Table (Desktop) -> Stacked Cards (Mobile) */}
+              <div className="criteria-table-wrap">
+                <table className="criteria-matrix-table">
                   <thead>
                     <tr style={{
                       background: 'var(--bg-card)',
@@ -562,99 +525,67 @@ export default function StudentStandardsPage({
                     </tr>
                   </thead>
                   <tbody>
-                    {/* Section: Tiêu chuẩn bắt buộc */}
-                    {std.mandatoryItems && std.mandatoryItems.length > 0 && (
-                      <>
-                        <tr style={{ background: 'rgba(0, 91, 170, 0.04)' }}>
-                          <td 
-                            colSpan={4} 
-                            style={{ 
-                              padding: '8px 16px', 
-                              fontWeight: '800', 
-                              fontSize: '0.8rem', 
-                              color: 'var(--primary)',
-                              textTransform: 'uppercase',
-                              letterSpacing: '0.03em'
-                            }}
-                          >
-                            Tiêu chuẩn bắt buộc
+                    {[
+                      {
+                        key: 'mandatory',
+                        label: 'Tiêu chuẩn bắt buộc',
+                        items: std.mandatoryItems || [],
+                        isAdditional: false
+                      },
+                      {
+                        key: 'additional',
+                        label: 'Đạt thêm 01 trong các tiêu chí sau (chọn ít nhất 01 tiêu chí)',
+                        items: std.additionalItems || [],
+                        isAdditional: true
+                      }
+                    ].filter(group => group.items.length > 0).map(group => (
+                      <React.Fragment key={group.key}>
+                        <tr className={`criteria-section-row ${group.isAdditional ? 'is-additional' : ''}`}>
+                          <td colSpan={4}>
+                            {group.label}
                           </td>
                         </tr>
-                        {std.mandatoryItems.map((item) => {
+                        {group.items.map((item) => {
                           const itemEvidences = getItemEvidences(item.id);
                           const hasUploaded = itemEvidences.length > 0;
 
                           return (
-                            <tr key={item.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                            <tr key={item.id} className="criteria-row">
                               {/* 1. Tiêu chuẩn cụ thể */}
-                              <td style={{ padding: '14px 16px', verticalAlign: 'top' }}>
-                                <div style={{ fontWeight: '700', color: 'var(--text-main)', marginBottom: '4px' }}>
-                                  {item.title}
+                              <td className="criteria-col-spec">
+                                <div className="criteria-item-title">
+                                  {group.isAdditional ? `+ ${item.title}` : item.title}
                                 </div>
-                                <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', lineHeight: '1.45' }}>
+                                <div className="criteria-item-req">
                                   {item.requirement}
                                 </div>
                               </td>
 
                               {/* 2. Yêu cầu minh chứng */}
-                              <td style={{ padding: '14px 16px', verticalAlign: 'top', color: 'var(--text-muted)', fontSize: '0.84rem', lineHeight: '1.45' }}>
-                                {item.evidenceRequired}
+                              <td className="criteria-col-evidence">
+                                <span className="criteria-mobile-label">Yêu cầu minh chứng</span>
+                                <div className="criteria-evidence-text">{item.evidenceRequired}</div>
                               </td>
 
                               {/* 3. Kết quả (Upload / Attached files) */}
-                              <td style={{ padding: '14px 16px', verticalAlign: 'top', textAlign: 'center' }}>
-                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                              <td className="criteria-col-result">
+                                <span className="criteria-mobile-label">Kết quả</span>
+                                <div className="criteria-result-actions">
                                   <button
                                     type="button"
                                     onClick={() => handleOpenAddModal(std, item)}
                                     title="Tải lên hoặc đính kèm minh chứng"
-                                    style={{
-                                      display: 'inline-flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'center',
-                                      gap: '6px',
-                                      padding: '7px 12px',
-                                      background: hasUploaded ? 'var(--success-light)' : 'var(--primary-light)',
-                                      color: hasUploaded ? 'var(--success)' : 'var(--primary)',
-                                      border: `1px solid ${hasUploaded ? 'var(--success)' : 'var(--primary)'}`,
-                                      borderRadius: 'var(--radius-sm)',
-                                      fontSize: '0.82rem',
-                                      fontWeight: '700',
-                                      cursor: 'pointer',
-                                      transition: 'all 0.2s ease'
-                                    }}
+                                    className={`criteria-upload-btn ${hasUploaded ? 'uploaded' : group.isAdditional ? 'optional' : ''}`}
                                   >
                                     {hasUploaded ? <Check size={14} /> : <Plus size={14} />}
-                                    <span>{hasUploaded ? 'Đã tải lên' : 'Tải lên'}</span>
+                                    <span>{hasUploaded ? (group.isAdditional ? 'Đã nộp' : 'Đã tải lên') : 'Tải lên'}</span>
                                   </button>
 
-                                  {/* Uploaded Evidence Chips */}
                                   {itemEvidences.map(ev => (
-                                    <div 
-                                      key={ev.id}
-                                      style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '6px',
-                                        background: 'var(--bg-subtle)',
-                                        border: '1px solid var(--border-color)',
-                                        borderRadius: 'var(--radius-sm)',
-                                        padding: '4px 8px',
-                                        fontSize: '0.74rem',
-                                        maxWidth: '150px'
-                                      }}
-                                    >
+                                    <div key={ev.id} className="criteria-file-chip">
                                       <span 
                                         onClick={() => setPreviewEvidence(ev)}
-                                        style={{ 
-                                          cursor: 'pointer', 
-                                          color: 'var(--primary)', 
-                                          fontWeight: '600', 
-                                          textDecoration: 'underline',
-                                          whiteSpace: 'nowrap',
-                                          overflow: 'hidden',
-                                          textOverflow: 'ellipsis'
-                                        }}
+                                        className="criteria-file-link"
                                         title={ev.title}
                                       >
                                         Xem tệp
@@ -662,7 +593,7 @@ export default function StudentStandardsPage({
                                       <button 
                                         type="button"
                                         onClick={() => handleDeleteEvidence(std.code, ev.id)}
-                                        style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--danger)', padding: 0 }}
+                                        className="criteria-file-del"
                                         title="Xóa minh chứng này"
                                       >
                                         <X size={12} />
@@ -673,158 +604,21 @@ export default function StudentStandardsPage({
                               </td>
 
                               {/* 4. Giải trình */}
-                              <td style={{ padding: '14px 16px', verticalAlign: 'top' }}>
+                              <td className="criteria-col-note">
+                                <span className="criteria-mobile-label">Giải trình</span>
                                 <textarea
-                                  className="input-control"
+                                  className="input-control criteria-note-textarea"
                                   rows={2}
                                   placeholder="Nhập nội dung giải trình..."
                                   value={explanations[item.id] || ''}
                                   onChange={(e) => handleExplanationChange(item.id, e.target.value)}
-                                  style={{
-                                    fontSize: '0.82rem',
-                                    resize: 'vertical',
-                                    padding: '8px 10px',
-                                    lineHeight: '1.4'
-                                  }}
                                 />
                               </td>
                             </tr>
                           );
                         })}
-                      </>
-                    )}
-
-                    {/* Section: Đạt thêm 01 trong các tiêu chí sau */}
-                    {std.additionalItems && std.additionalItems.length > 0 && (
-                      <>
-                        <tr style={{ background: 'rgba(245, 158, 11, 0.06)' }}>
-                          <td 
-                            colSpan={4} 
-                            style={{ 
-                              padding: '8px 16px', 
-                              fontWeight: '800', 
-                              fontSize: '0.8rem', 
-                              color: '#b45309',
-                              textTransform: 'uppercase',
-                              letterSpacing: '0.03em'
-                            }}
-                          >
-                            Đạt thêm 01 trong các tiêu chí sau (chọn ít nhất 01 tiêu chí)
-                          </td>
-                        </tr>
-                        {std.additionalItems.map((item) => {
-                          const itemEvidences = getItemEvidences(item.id);
-                          const hasUploaded = itemEvidences.length > 0;
-
-                          return (
-                            <tr key={item.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                              {/* 1. Tiêu chuẩn cụ thể */}
-                              <td style={{ padding: '14px 16px', verticalAlign: 'top' }}>
-                                <div style={{ fontWeight: '700', color: 'var(--text-main)', marginBottom: '4px' }}>
-                                  + {item.title}
-                                </div>
-                                <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', lineHeight: '1.45' }}>
-                                  {item.requirement}
-                                </div>
-                              </td>
-
-                              {/* 2. Yêu cầu minh chứng */}
-                              <td style={{ padding: '14px 16px', verticalAlign: 'top', color: 'var(--text-muted)', fontSize: '0.84rem', lineHeight: '1.45' }}>
-                                {item.evidenceRequired}
-                              </td>
-
-                              {/* 3. Kết quả (Upload / Attached files) */}
-                              <td style={{ padding: '14px 16px', verticalAlign: 'top', textAlign: 'center' }}>
-                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleOpenAddModal(std, item)}
-                                    title="Tải lên minh chứng cho tiêu chí này"
-                                    style={{
-                                      display: 'inline-flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'center',
-                                      gap: '6px',
-                                      padding: '7px 12px',
-                                      background: hasUploaded ? 'var(--success-light)' : 'var(--bg-subtle)',
-                                      color: hasUploaded ? 'var(--success)' : 'var(--text-main)',
-                                      border: `1px solid ${hasUploaded ? 'var(--success)' : 'var(--border-color)'}`,
-                                      borderRadius: 'var(--radius-sm)',
-                                      fontSize: '0.82rem',
-                                      fontWeight: '700',
-                                      cursor: 'pointer',
-                                      transition: 'all 0.2s ease'
-                                    }}
-                                  >
-                                    {hasUploaded ? <Check size={14} /> : <Plus size={14} />}
-                                    <span>{hasUploaded ? 'Đã nộp' : 'Tải lên'}</span>
-                                  </button>
-
-                                  {/* Uploaded Evidence Chips */}
-                                  {itemEvidences.map(ev => (
-                                    <div 
-                                      key={ev.id}
-                                      style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '6px',
-                                        background: 'var(--bg-subtle)',
-                                        border: '1px solid var(--border-color)',
-                                        borderRadius: 'var(--radius-sm)',
-                                        padding: '4px 8px',
-                                        fontSize: '0.74rem',
-                                        maxWidth: '150px'
-                                      }}
-                                    >
-                                      <span 
-                                        onClick={() => setPreviewEvidence(ev)}
-                                        style={{ 
-                                          cursor: 'pointer', 
-                                          color: 'var(--primary)', 
-                                          fontWeight: '600', 
-                                          textDecoration: 'underline',
-                                          whiteSpace: 'nowrap',
-                                          overflow: 'hidden',
-                                          textOverflow: 'ellipsis'
-                                        }}
-                                        title={ev.title}
-                                      >
-                                        Xem tệp
-                                      </span>
-                                      <button 
-                                        type="button"
-                                        onClick={() => handleDeleteEvidence(std.code, ev.id)}
-                                        style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--danger)', padding: 0 }}
-                                        title="Xóa minh chứng này"
-                                      >
-                                        <X size={12} />
-                                      </button>
-                                    </div>
-                                  ))}
-                                </div>
-                              </td>
-
-                              {/* 4. Giải trình */}
-                              <td style={{ padding: '14px 16px', verticalAlign: 'top' }}>
-                                <textarea
-                                  className="input-control"
-                                  rows={2}
-                                  placeholder="Nhập nội dung giải trình..."
-                                  value={explanations[item.id] || ''}
-                                  onChange={(e) => handleExplanationChange(item.id, e.target.value)}
-                                  style={{
-                                    fontSize: '0.82rem',
-                                    resize: 'vertical',
-                                    padding: '8px 10px',
-                                    lineHeight: '1.4'
-                                  }}
-                                />
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </>
-                    )}
+                      </React.Fragment>
+                    ))}
                   </tbody>
                 </table>
               </div>
@@ -834,14 +628,7 @@ export default function StudentStandardsPage({
       </div>
 
       {/* Mục lưu dưới cuối cùng sau khi tải các minh chứng xong */}
-      <div className="card" style={{
-        marginTop: '32px',
-        padding: '28px 32px',
-        borderRadius: 'var(--radius-xl)',
-        background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(0, 91, 170, 0.05) 100%)',
-        border: '2px solid var(--border-color)',
-        boxShadow: 'var(--shadow-md)'
-      }}>
+      <div className="card student-submit-card">
         {submissionSuccessBanner && (
           <div style={{
             background: '#ecfdf5',
@@ -893,7 +680,7 @@ export default function StudentStandardsPage({
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+          <div className="student-submit-actions">
             <div style={{ textAlign: 'right', marginRight: '4px' }}>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Tổng minh chứng đã tải:</div>
               <div style={{ fontSize: '1.2rem', fontWeight: '900', color: 'var(--primary)' }}>

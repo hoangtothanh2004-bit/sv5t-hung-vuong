@@ -15,7 +15,7 @@ export default function QuickRoleSwitch({ currentUser, onSwitchRole }) {
         title="Đăng nhập với vai trò Giảng viên / Hội đồng chấm hồ sơ"
       >
         <Users size={14} />
-        <span>Giảng viên duyệt</span>
+        <span>Giảng viên<span className="role-label-extra"> duyệt</span></span>
       </button>
 
       <button 

@@ -125,10 +125,18 @@ export default function AuthPage({ onLogin, onRegisterStudent }) {
         <div className="auth-header">
           <div className="auth-logos">
             <div className="auth-emblem" title="Hội Sinh Viên Việt Nam">
-              <img src={logoHoiSinhVien} alt="Logo Hội Sinh Viên Việt Nam" />
+              <img 
+                src={logoHoiSinhVien} 
+                alt="Logo Hội Sinh Viên Việt Nam" 
+                onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = './logo-hoisinhvien.png'; }}
+              />
             </div>
             <div className="auth-emblem" title="Trường Đại học Hùng Vương">
-              <img src={logoTruong} alt="Logo Trường Đại học Hùng Vương" />
+              <img 
+                src={logoTruong} 
+                alt="Logo Trường Đại học Hùng Vương" 
+                onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = './logo-truong.png'; }}
+              />
             </div>
           </div>
 
@@ -150,7 +158,7 @@ export default function AuthPage({ onLogin, onRegisterStudent }) {
             className={`auth-tab ${authMode === 'register' ? 'active' : ''}`}
             onClick={() => { setAuthMode('register'); setRegError(''); }}
           >
-            Đăng ký (Sinh viên tạo tài khoản)
+            Đăng ký tài khoản
           </button>
         </div>
 
@@ -190,7 +198,7 @@ export default function AuthPage({ onLogin, onRegisterStudent }) {
                   <input 
                     type={showPassword ? "text" : "password"} 
                     required
-                    className="auth-input" 
+                    className="auth-input auth-input-pwd" 
                     placeholder="Nhập mật khẩu (Mặc định: 123456)"
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
@@ -206,7 +214,7 @@ export default function AuthPage({ onLogin, onRegisterStudent }) {
                 </div>
               </div>
 
-              <div className="auth-options" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div className="auth-options">
                 <label className="auth-remember-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '0.84rem' }}>
                   <input 
                     type="checkbox" 
@@ -217,7 +225,7 @@ export default function AuthPage({ onLogin, onRegisterStudent }) {
                   <span>Hiển thị mật khẩu</span>
                 </label>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                  Mật khẩu mặc định: <strong>123456</strong>
+                  Mặc định: <strong>123456</strong>
                 </span>
               </div>
 
@@ -243,14 +251,14 @@ export default function AuthPage({ onLogin, onRegisterStudent }) {
                   className="auth-preset-btn student"
                   onClick={() => handleQuickLogin('letuanthanh2606@gmail.com', 'student')}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <GraduationCap size={16} color="#005baa" />
-                    <div>
-                      <strong style={{ display: 'block', fontSize: '0.84rem' }}>🎓 Sinh viên: Lê Tuấn Thành (K21 - CNTT 1)</strong>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Email: letuanthanh2606@gmail.com</span>
+                  <div className="auth-preset-info">
+                    <GraduationCap size={16} color="#005baa" style={{ flexShrink: 0 }} />
+                    <div style={{ minWidth: 0 }}>
+                      <strong className="auth-preset-name">🎓 Sinh viên: Lê Tuấn Thành (K21 - CNTT 1)</strong>
+                      <span className="auth-preset-email">letuanthanh2606@gmail.com</span>
                     </div>
                   </div>
-                  <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--primary)', fontWeight: '700' }}>Vào ngay →</span>
+                  <span className="auth-preset-go" style={{ color: 'var(--primary)' }}>Vào ngay →</span>
                 </button>
 
                 {/* Student 2 */}
@@ -259,14 +267,14 @@ export default function AuthPage({ onLogin, onRegisterStudent }) {
                   className="auth-preset-btn student"
                   onClick={() => handleQuickLogin('thuha.nguyen@hvu.edu.vn', 'student')}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Sparkles size={16} color="#10b981" />
-                    <div>
-                      <strong style={{ display: 'block', fontSize: '0.84rem' }}>🌟 Sinh viên: Nguyễn Thị Thu Hà (K21 - GDTH & MN)</strong>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Email: thuha.nguyen@hvu.edu.vn</span>
+                  <div className="auth-preset-info">
+                    <Sparkles size={16} color="#10b981" style={{ flexShrink: 0 }} />
+                    <div style={{ minWidth: 0 }}>
+                      <strong className="auth-preset-name">🌟 Sinh viên: Nguyễn Thị Thu Hà (K21 - GDTH & MN)</strong>
+                      <span className="auth-preset-email">thuha.nguyen@hvu.edu.vn</span>
                     </div>
                   </div>
-                  <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--success)', fontWeight: '700' }}>Vào ngay →</span>
+                  <span className="auth-preset-go" style={{ color: 'var(--success)' }}>Vào ngay →</span>
                 </button>
 
                 {/* Teacher */}
@@ -276,14 +284,14 @@ export default function AuthPage({ onLogin, onRegisterStudent }) {
                   onClick={() => handleQuickLogin('thangnv@hvu.edu.vn', 'teacher')}
                   style={{ background: '#fffbeb', borderColor: '#fde68a' }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Users size={16} color="#d97706" />
-                    <div>
-                      <strong style={{ display: 'block', fontSize: '0.84rem', color: '#92400e' }}>👨‍🏫 Giảng viên: ThS. Nguyễn Văn Thắng (Ban thẩm định)</strong>
-                      <span style={{ fontSize: '0.75rem', color: '#b45309' }}>Email: thangnv@hvu.edu.vn</span>
+                  <div className="auth-preset-info">
+                    <Users size={16} color="#d97706" style={{ flexShrink: 0 }} />
+                    <div style={{ minWidth: 0 }}>
+                      <strong className="auth-preset-name" style={{ color: '#92400e' }}>👨‍🏫 Giảng viên: ThS. Nguyễn Văn Thắng</strong>
+                      <span className="auth-preset-email" style={{ color: '#b45309' }}>thangnv@hvu.edu.vn</span>
                     </div>
                   </div>
-                  <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: '#d97706', fontWeight: '700' }}>Vào ngay →</span>
+                  <span className="auth-preset-go" style={{ color: '#d97706' }}>Vào ngay →</span>
                 </button>
               </div>
             </div>
@@ -340,7 +348,7 @@ export default function AuthPage({ onLogin, onRegisterStudent }) {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div className="auth-register-grid">
               <div className="auth-field">
                 <label>Mã sinh viên (MSSV)</label>
                 <input 
