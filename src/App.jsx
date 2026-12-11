@@ -37,6 +37,9 @@ export default function App() {
   });
   const [selectedDetailItem, setSelectedDetailItem] = useState(null); // { record, category }
   const [darkMode, setDarkMode] = useState(false);
+  const [studentCategory, setStudentCategory] = useState(null);
+  const [teacherCategory, setTeacherCategory] = useState('sv5t');
+  const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
 
   // Sync dark mode class on HTML body
   useEffect(() => {
@@ -233,6 +236,7 @@ export default function App() {
       };
       setCurrentUser(studentUser);
       saveCurrentUser(studentUser);
+      setStudentCategory(null);
       setActiveTab('student_standards');
       return { success: true };
     }
@@ -293,6 +297,7 @@ export default function App() {
       };
       setCurrentUser(studentUser);
       saveCurrentUser(studentUser);
+      setStudentCategory(null);
       setActiveTab('student_standards');
       return { success: true };
     }
@@ -370,6 +375,7 @@ export default function App() {
 
     setCurrentUser(studentUser);
     saveCurrentUser(studentUser);
+    setStudentCategory(null);
     setActiveTab('student_standards');
   };
 
@@ -378,6 +384,8 @@ export default function App() {
     if (window.confirm('Bạn có chắc chắn muốn đăng xuất không?')) {
       setCurrentUser(null);
       saveCurrentUser(null);
+      setStudentCategory(null);
+      setIsNavDrawerOpen(false);
       setActiveTab('default');
     }
   };
@@ -406,6 +414,7 @@ export default function App() {
       };
       setCurrentUser(studentUser);
       saveCurrentUser(studentUser);
+      setStudentCategory(null);
       setActiveTab('student_standards');
     } else if (role === 'admin') {
       const adminUser = {
@@ -447,6 +456,18 @@ export default function App() {
         darkMode={darkMode}
         setDarkMode={setDarkMode}
         onOpenSync={() => setShowSyncModal(true)}
+        selectedCategory={currentUser.role === 'student' ? studentCategory : teacherCategory}
+        onSelectCategory={(catId) => {
+          if (currentUser.role === 'student') {
+            setStudentCategory(catId);
+            setActiveTab('student_standards');
+          } else {
+            setTeacherCategory(catId);
+            setActiveTab('teacher_review');
+          }
+        }}
+        isDrawerOpen={isNavDrawerOpen}
+        setIsDrawerOpen={setIsNavDrawerOpen}
       />
 
       {/* Main View Container - STRICTLY ISOLATED BY ROLE */}
@@ -464,6 +485,8 @@ export default function App() {
                 onUpdateStarJan={handleUpdateStarJan}
                 onOpenStudentDetail={(record, category) => setSelectedDetailItem({ record, category })}
                 onResetData={handleResetData}
+                selectedCategory={teacherCategory}
+                onSelectCategory={setTeacherCategory}
               />
             )}
 
@@ -480,6 +503,9 @@ export default function App() {
               <StudentStandardsPage 
                 student={activeStudent}
                 onUpdateStudent={handleUpdateSingleStudent}
+                selectedCategory={studentCategory}
+                onSelectCategory={setStudentCategory}
+                onOpenMenu={() => setIsNavDrawerOpen(true)}
               />
             )}
 
@@ -508,6 +534,8 @@ export default function App() {
                 onUpdateStarJan={handleUpdateStarJan}
                 onOpenStudentDetail={(record, category) => setSelectedDetailItem({ record, category })}
                 onResetData={handleResetData}
+                selectedCategory={teacherCategory}
+                onSelectCategory={setTeacherCategory}
               />
             )}
           </>

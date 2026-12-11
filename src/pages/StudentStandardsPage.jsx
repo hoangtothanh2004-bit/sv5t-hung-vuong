@@ -16,7 +16,11 @@ import {
   Trash2,
   CheckCircle2,
   Save,
-  Calendar
+  Calendar,
+  ArrowLeft,
+  Menu,
+  Users,
+  Star
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { STANDARDS, CATEGORIES, COLLECTIVE_STANDARDS, STAR_JAN_STANDARDS } from '../data/criteriaData';
@@ -24,8 +28,13 @@ import { ACADEMIC_YEARS } from '../data/faculties';
 import EvidenceModal from '../components/EvidenceModal';
 import { DEFAULT_AVATAR } from '../utils/avatar';
 
-export default function StudentStandardsPage({ student, onUpdateStudent }) {
-  const [selectedCategory, setSelectedCategory] = useState('sv5t');
+export default function StudentStandardsPage({ 
+  student, 
+  onUpdateStudent, 
+  selectedCategory = null, 
+  onSelectCategory,
+  onOpenMenu
+}) {
   const [selectedAcademicYear, setSelectedAcademicYear] = useState('2026 - 2027');
   const [activeModalItem, setActiveModalItem] = useState(null);
   const [evidenceContent, setEvidenceContent] = useState('');
@@ -218,223 +227,271 @@ export default function StudentStandardsPage({ student, onUpdateStudent }) {
   };
 
   const currentStandards = getStandardsForCategory();
+  const activeCategoryObj = CATEGORIES.find(cat => cat.id === selectedCategory);
+
+  const getCategoryIcon = (catId) => {
+    if (catId === 'tt5t') return <Users size={18} />;
+    if (catId === 'stg') return <Star size={18} />;
+    return <Award size={18} />;
+  };
 
   return (
     <div className="student-standards-wrap" style={{ maxWidth: '1180px', margin: '0 auto' }}>
       
-      {/* Top Student Identity Banner (Item 1: Removed result box and removed badges) */}
-      <div className="card" style={{ padding: '22px 28px', borderLeft: '5px solid var(--primary)', marginBottom: '22px' }}>
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px 20px'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', minWidth: 0, flex: '1 1 380px' }}>
-            <img 
-              src={student.avatar || DEFAULT_AVATAR} 
-              alt={student.name}
-              style={{
-                width: '62px',
-                height: '62px',
-                borderRadius: '50%',
-                objectFit: 'cover',
-                border: '2.5px solid var(--primary)',
-                boxShadow: 'var(--shadow-sm)',
-                flexShrink: 0
-              }}
-            />
-            <div style={{ minWidth: 0 }}>
-              <h2 style={{ fontSize: '1.35rem', fontWeight: '800', color: 'var(--text-main)', lineHeight: '1.2' }}>
-                {student.name}
-              </h2>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '4px', lineHeight: '1.4' }}>
-                Mã sinh viên: <strong>{student.studentCode}</strong> • Lớp: <strong>{student.className}</strong> • <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>{student.facultyName}</span>
-              </p>
-            </div>
-          </div>
+      {/* Trang đầu khi đăng nhập: Chỉ hiển thị phần thông tin sinh viên */}
+      {!selectedCategory && (
+        <>
+          <div className="card" style={{ padding: '22px 28px', borderLeft: '5px solid var(--primary)', marginBottom: '16px' }}>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '12px 20px'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', minWidth: 0, flex: '1 1 380px' }}>
+                <img 
+                  src={student.avatar || DEFAULT_AVATAR} 
+                  alt={student.name}
+                  style={{
+                    width: '62px',
+                    height: '62px',
+                    borderRadius: '50%',
+                    objectFit: 'cover',
+                    border: '2.5px solid var(--primary)',
+                    boxShadow: 'var(--shadow-sm)',
+                    flexShrink: 0
+                  }}
+                />
+                <div style={{ minWidth: 0 }}>
+                  <h2 style={{ fontSize: '1.35rem', fontWeight: '800', color: 'var(--text-main)', lineHeight: '1.2' }}>
+                    {student.name}
+                  </h2>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '4px', lineHeight: '1.4' }}>
+                    Mã sinh viên: <strong>{student.studentCode}</strong> • Lớp: <strong>{student.className}</strong> • <span style={{ color: 'var(--text-main)', fontWeight: '600' }}>{student.facultyName}</span>
+                  </p>
+                </div>
+              </div>
 
-          <div style={{ 
-            fontSize: '0.84rem', 
-            color: 'var(--text-muted)', 
-            flexShrink: 0,
-            whiteSpace: 'nowrap'
-          }}>
-            Hội đồng xét chọn: <strong style={{ color: 'var(--primary)' }}>Hội sinh viên trường Đại học Hùng Vương</strong>
-          </div>
-        </div>
-
-        {/* Basic Student Info Details - Gọn gàng, khoa học, khắc phục chữ dài */}
-        <div style={{
-          marginTop: '16px',
-          paddingTop: '16px',
-          borderTop: '1px solid var(--border-color)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '12px',
-          fontSize: '0.85rem'
-        }}>
-          {/* Hàng 1: Ngày sinh, Dân tộc, Điện thoại, Email (4 cột cân đối) */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: '10px 18px',
-            alignItems: 'center'
-          }}>
-            <div>
-              <span style={{ color: 'var(--text-muted)' }}>Ngày sinh: </span>
-              <strong style={{ color: 'var(--text-main)' }}>{student.dob}</strong>
-            </div>
-            <div>
-              <span style={{ color: 'var(--text-muted)' }}>Dân tộc: </span>
-              <strong style={{ color: 'var(--text-main)' }}>{student.ethnicity}</strong>
-            </div>
-            <div>
-              <span style={{ color: 'var(--text-muted)' }}>Điện thoại: </span>
-              <strong style={{ color: 'var(--text-main)' }}>{student.phone}</strong>
-            </div>
-            <div style={{ wordBreak: 'break-all' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Email: </span>
-              <strong style={{ color: 'var(--text-main)' }}>{student.email}</strong>
-            </div>
-          </div>
-
-          {/* Hàng 2: Chức vụ Đoàn, Hội & Đảng viên (Ưu tiên không gian rộng cho Chức vụ dài) */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '10px 20px',
-            background: 'var(--bg-subtle)',
-            padding: '10px 16px',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-color)'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 320px' }}>
-              <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>Chức vụ Đoàn, Hội:</span>
-              <span style={{
-                fontWeight: '700',
-                color: 'var(--primary)',
-                background: 'var(--primary-light)',
-                padding: '3px 12px',
-                borderRadius: '6px',
-                display: 'inline-block',
-                lineHeight: '1.4'
+              <div style={{ 
+                fontSize: '0.84rem', 
+                color: 'var(--text-muted)', 
+                flexShrink: 0,
+                whiteSpace: 'nowrap'
               }}>
-                {student.position || 'Hội viên'}
-              </span>
+                Hội đồng xét chọn: <strong style={{ color: 'var(--primary)' }}>Hội sinh viên trường Đại học Hùng Vương</strong>
+              </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Đảng viên:</span>
-              <span style={{
+            {/* Basic Student Info Details */}
+            <div style={{
+              marginTop: '16px',
+              paddingTop: '16px',
+              borderTop: '1px solid var(--border-color)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+              fontSize: '0.85rem'
+            }}>
+              {/* Hàng 1: Ngày sinh, Dân tộc, Điện thoại, Email */}
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                gap: '10px 18px',
+                alignItems: 'center'
+              }}>
+                <div>
+                  <span style={{ color: 'var(--text-muted)' }}>Ngày sinh: </span>
+                  <strong style={{ color: 'var(--text-main)' }}>{student.dob}</strong>
+                </div>
+                <div>
+                  <span style={{ color: 'var(--text-muted)' }}>Dân tộc: </span>
+                  <strong style={{ color: 'var(--text-main)' }}>{student.ethnicity}</strong>
+                </div>
+                <div>
+                  <span style={{ color: 'var(--text-muted)' }}>Điện thoại: </span>
+                  <strong style={{ color: 'var(--text-main)' }}>{student.phone}</strong>
+                </div>
+                <div style={{ wordBreak: 'break-all' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Email: </span>
+                  <strong style={{ color: 'var(--text-main)' }}>{student.email}</strong>
+                </div>
+              </div>
+
+              {/* Hàng 2: Chức vụ Đoàn, Hội & Đảng viên */}
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '10px 20px',
+                background: 'var(--bg-subtle)',
+                padding: '10px 16px',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--border-color)'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 320px' }}>
+                  <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>Chức vụ Đoàn, Hội:</span>
+                  <span style={{
+                    fontWeight: '700',
+                    color: 'var(--primary)',
+                    background: 'var(--primary-light)',
+                    padding: '3px 12px',
+                    borderRadius: '6px',
+                    display: 'inline-block',
+                    lineHeight: '1.4'
+                  }}>
+                    {student.position || 'Hội viên'}
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Đảng viên:</span>
+                  <span style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    padding: '2px 12px',
+                    borderRadius: '12px',
+                    fontSize: '0.8rem',
+                    fontWeight: '700',
+                    background: student.unionStatus?.toLowerCase().includes('đảng') || student.isPartyMember === 'Có' 
+                      ? 'rgba(16, 185, 129, 0.12)' 
+                      : 'var(--bg-card)',
+                    color: student.unionStatus?.toLowerCase().includes('đảng') || student.isPartyMember === 'Có' 
+                      ? 'var(--success)' 
+                      : 'var(--text-muted)',
+                    border: `1px solid ${student.unionStatus?.toLowerCase().includes('đảng') || student.isPartyMember === 'Có' ? 'rgba(16, 185, 129, 0.4)' : 'var(--border-color)'}`
+                  }}>
+                    {student.unionStatus?.toLowerCase().includes('đảng') ? 'Có' : (student.isPartyMember || 'Không')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {onOpenMenu && (
+            <button
+              type="button"
+              onClick={onOpenMenu}
+              className="student-menu-hint-btn"
+            >
+              <Menu size={16} color="var(--primary)" style={{ flexShrink: 0 }} />
+              <span>
+                Nhấn biểu tượng <strong>☰</strong> ở góc trên cùng bên trái để lựa chọn xét chọn <strong>Sinh viên 5 tốt</strong>, <strong>Tập thể SV5T</strong> hoặc <strong>Sao Tháng Giêng</strong>.
+              </span>
+            </button>
+          )}
+        </>
+      )}
+
+      {/* Khi đã chọn 1 danh mục xét chọn từ menu 3 gạch */}
+      {selectedCategory && (
+        <>
+          <div className="card" style={{ padding: '16px 22px', borderLeft: '5px solid var(--primary)', marginBottom: '18px' }}>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '12px 16px'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 320px', minWidth: 0 }}>
+                {onSelectCategory && (
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => onSelectCategory(null)}
+                    title="Quay lại trang thông tin sinh viên"
+                    style={{ flexShrink: 0 }}
+                  >
+                    <ArrowLeft size={15} />
+                    <span>Thông tin</span>
+                  </button>
+                )}
+
+                <div style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--primary-light)',
+                  color: 'var(--primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0
+                }}>
+                  {getCategoryIcon(selectedCategory)}
+                </div>
+
+                <div style={{ minWidth: 0 }}>
+                  <h2 style={{ fontSize: '1.12rem', fontWeight: '800', color: 'var(--text-main)', lineHeight: '1.25' }}>
+                    {activeCategoryObj?.name}
+                  </h2>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                    {activeCategoryObj?.desc}
+                  </p>
+                </div>
+              </div>
+
+              {/* Lựa chọn Năm học xét chọn */}
+              <div style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                padding: '2px 12px',
-                borderRadius: '12px',
-                fontSize: '0.8rem',
-                fontWeight: '700',
-                background: student.unionStatus?.toLowerCase().includes('đảng') || student.isPartyMember === 'Có' 
-                  ? 'rgba(16, 185, 129, 0.12)' 
-                  : 'var(--bg-card)',
-                color: student.unionStatus?.toLowerCase().includes('đảng') || student.isPartyMember === 'Có' 
-                  ? 'var(--success)' 
-                  : 'var(--text-muted)',
-                border: `1px solid ${student.unionStatus?.toLowerCase().includes('đảng') || student.isPartyMember === 'Có' ? 'rgba(16, 185, 129, 0.4)' : 'var(--border-color)'}`
+                gap: '8px',
+                background: 'var(--bg-subtle)',
+                padding: '7px 14px',
+                borderRadius: 'var(--radius-full)',
+                border: '1.5px solid var(--border-color)'
               }}>
-                {student.unionStatus?.toLowerCase().includes('đảng') ? 'Có' : (student.isPartyMember || 'Không')}
-              </span>
+                <Calendar size={16} color="var(--primary)" />
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: '600', whiteSpace: 'nowrap' }}>
+                  Năm học xét chọn:
+                </span>
+                <select
+                  value={selectedAcademicYear}
+                  onChange={(e) => setSelectedAcademicYear(e.target.value)}
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    fontWeight: '800',
+                    fontSize: '0.86rem',
+                    color: 'var(--primary)',
+                    cursor: 'pointer',
+                    outline: 'none',
+                    padding: '0 2px'
+                  }}
+                  title="Chọn năm học xét chọn danh hiệu để xem và nộp hồ sơ"
+                >
+                  {ACADEMIC_YEARS.map(yr => (
+                    <option key={yr} value={yr}>
+                      {yr} {yr === '2026 - 2027' ? '(Hiện hành)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Category Tabs & Selector for Academic Year */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '14px',
-        marginBottom: '20px'
-      }}>
-        {/* Category Tabs: Order strictly according to Item 3 */}
-        <div className="category-segmented-bar" style={{ margin: 0, flex: '1 1 auto' }}>
-          {CATEGORIES.map(cat => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`category-seg-btn ${selectedCategory === cat.id ? 'active' : ''}`}
-              style={{ fontWeight: selectedCategory === cat.id ? '700' : '500' }}
-            >
-              <Award size={17} />
-              <span>{cat.name}</span>
-            </button>
-          ))}
-        </div>
+          {/* Instructional alert for students */}
+          <div style={{
+            background: 'var(--primary-light)',
+            border: '1px solid rgba(0, 91, 170, 0.2)',
+            borderRadius: 'var(--radius-md)',
+            padding: '12px 18px',
+            marginBottom: '22px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            fontSize: '0.86rem',
+            color: 'var(--text-main)'
+          }}>
+            <Info size={20} color="var(--primary)" style={{ flexShrink: 0 }} />
+            <div>
+              <strong>Hướng dẫn nộp hồ sơ năm học {selectedAcademicYear}:</strong> Sinh viên theo dõi từng tiêu chuẩn, tải lên đúng tệp minh chứng theo cột <em>"Yêu cầu minh chứng"</em> và điền nội dung vào cột <em>"Giải trình"</em>. Đối với phần <em>"Đạt thêm 01 trong các tiêu chí sau"</em>, chỉ cần hoàn thành tối thiểu 01 tiêu chí để đạt chuẩn.
+            </div>
+          </div>
 
-        {/* Lựa chọn Năm học xét chọn - Đưa xuống dưới dạng lựa chọn cho các năm sau */}
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-          background: 'var(--bg-card)',
-          padding: '7px 16px',
-          borderRadius: 'var(--radius-full)',
-          border: '1.5px solid var(--border-color)',
-          boxShadow: 'var(--shadow-xs)'
-        }}>
-          <Calendar size={16} color="var(--primary)" />
-          <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)', fontWeight: '600', whiteSpace: 'nowrap' }}>
-            Năm học xét chọn:
-          </span>
-          <select
-            value={selectedAcademicYear}
-            onChange={(e) => setSelectedAcademicYear(e.target.value)}
-            style={{
-              border: 'none',
-              background: 'transparent',
-              fontWeight: '800',
-              fontSize: '0.88rem',
-              color: 'var(--primary)',
-              cursor: 'pointer',
-              outline: 'none',
-              padding: '0 2px'
-            }}
-            title="Chọn năm học xét chọn danh hiệu để xem và nộp hồ sơ"
-          >
-            {ACADEMIC_YEARS.map(yr => (
-              <option key={yr} value={yr}>
-                {yr} {yr === '2026 - 2027' ? '(Hiện hành)' : ''}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Instructional alert for students */}
-      <div style={{
-        background: 'var(--primary-light)',
-        border: '1px solid rgba(0, 91, 170, 0.2)',
-        borderRadius: 'var(--radius-md)',
-        padding: '12px 18px',
-        marginBottom: '22px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-        fontSize: '0.86rem',
-        color: 'var(--text-main)'
-      }}>
-        <Info size={20} color="var(--primary)" style={{ flexShrink: 0 }} />
-        <div>
-          <strong>Hướng dẫn nộp hồ sơ năm học {selectedAcademicYear}:</strong> Sinh viên theo dõi từng tiêu chuẩn, tải lên đúng tệp minh chứng theo cột <em>"Yêu cầu minh chứng"</em> và điền nội dung vào cột <em>"Giải trình"</em>. Đối với phần <em>"Đạt thêm 01 trong các tiêu chí sau"</em>, chỉ cần hoàn thành tối thiểu 01 tiêu chí để đạt chuẩn.
-        </div>
-      </div>
-
-      {/* 4-Column Table Matrix (Item 5 & Image 5) */}
+          {/* 4-Column Table Matrix (Item 5 & Image 5) */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '26px' }}>
         {currentStandards.map((std, sIdx) => {
           const evidences = student.evidences?.[std.code] || [];
@@ -844,7 +901,7 @@ export default function StudentStandardsPage({ student, onUpdateStudent }) {
               Mục Lưu Cuối Cùng • Hoàn tất hồ sơ
             </span>
             <h3 style={{ fontSize: '1.25rem', fontWeight: '900', color: 'var(--text-main)', margin: '0 0 6px 0' }}>
-              Lưu & Nộp toàn bộ hồ sơ xét chọn SV5T
+              Lưu & Nộp toàn bộ hồ sơ {activeCategoryObj?.name || 'SV5T'}
             </h3>
             <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', margin: 0, maxWidth: '650px', lineHeight: '1.5' }}>
               Sau khi tải và lưu tất cả các minh chứng cho các tiêu chuẩn, sinh viên bấm nút bên cạnh để hoàn tất lưu trữ và gửi hồ sơ chính thức tới Hội đồng thẩm định xét duyệt.
@@ -897,6 +954,8 @@ export default function StudentStandardsPage({ student, onUpdateStudent }) {
           </div>
         </div>
       </div>
+        </>
+      )}
 
       {/* Modal: Tải lên minh chứng mới (Cho phép nhiều tệp) */}
       {activeModalItem && (

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { 
   Award, 
   GraduationCap, 
@@ -8,12 +8,18 @@ import {
   Sun, 
   FileText, 
   LogOut,
-  RefreshCw
+  RefreshCw,
+  Menu,
+  X,
+  Star,
+  ChevronRight,
+  UserCheck
 } from 'lucide-react';
 
 import logoTruong from '../assets/logo-truong.png';
 import logoHoiSinhVien from '../assets/logo-hoisinhvien.png';
 import { DEFAULT_AVATAR } from '../utils/avatar';
+import { CATEGORIES } from '../data/criteriaData';
 
 export default function Navbar({ 
   currentUser, 
@@ -22,18 +28,75 @@ export default function Navbar({
   setActiveTab, 
   darkMode, 
   setDarkMode,
-  onOpenSync
+  onOpenSync,
+  selectedCategory,
+  onSelectCategory,
+  isDrawerOpen,
+  setIsDrawerOpen
 }) {
+  useEffect(() => {
+    if (!isDrawerOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isDrawerOpen, setIsDrawerOpen]);
+
+  const getCategoryIcon = (catId) => {
+    if (catId === 'tt5t') return <Users size={18} />;
+    if (catId === 'stg') return <Star size={18} />;
+    return <Award size={18} />;
+  };
+
+  const handleChooseCategory = (catId) => {
+    if (onSelectCategory) {
+      onSelectCategory(catId);
+    }
+    setIsDrawerOpen(false);
+  };
+
+  const handleChooseTab = (tabId, resetCategory = false) => {
+    if (resetCategory && onSelectCategory && currentUser.role === 'student') {
+      onSelectCategory(null);
+    }
+    setActiveTab(tabId);
+    setIsDrawerOpen(false);
+  };
+
   return (
+    <>
     <header className="navbar">
       <div className="navbar-container">
-        {/* Top Header Row (Logo, Title & User Controls) */}
+        {/* Top Header Row (Hamburger, Logo, Title & User Controls) */}
         <div className="navbar-top-bar">
           
-          {/* Brand & Logos */}
+          {/* Brand & Logos + Top-left Hamburger Menu Button */}
           <div className="brand-section">
+            <button
+              type="button"
+              className="btn-hamburger-menu"
+              onClick={() => setIsDrawerOpen(!isDrawerOpen)}
+              aria-label="Mở menu lựa chọn xét chọn danh hiệu"
+              aria-expanded={isDrawerOpen}
+              title="Lựa chọn xét chọn danh hiệu"
+            >
+              <Menu size={20} />
+            </button>
+
             {/* Brand Logos: Logo Trường và Logo Hội Sinh viên */}
-            <div className="brand-logos">
+            <div 
+              className="brand-logos"
+              onClick={() => {
+                if (currentUser.role === 'student' && onSelectCategory) {
+                  onSelectCategory(null);
+                  setActiveTab('student_standards');
+                }
+              }}
+              style={{ cursor: currentUser.role === 'student' ? 'pointer' : 'default' }}
+            >
               {/* Logo Trường Đại học Hùng Vương */}
               <div className="logo-badge logo-badge-school" title="Trường Đại học Hùng Vương">
                 <img src={logoTruong} alt="Logo Trường Đại học Hùng Vương" />
@@ -236,5 +299,191 @@ export default function Navbar({
         </nav>
       </div>
     </header>
+
+    {/* Slide-out Navigation Drawer from Top-Left Hamburger Menu */}
+    {isDrawerOpen && (
+      <div 
+        className="nav-drawer-backdrop" 
+        onClick={() => setIsDrawerOpen(false)}
+        role="presentation"
+      >
+        <aside 
+          className="nav-drawer"
+          onClick={(e) => e.stopPropagation()}
+          aria-label="Menu lựa chọn xét chọn danh hiệu"
+        >
+          <div className="nav-drawer-header">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+              <div className="logo-badge" style={{ width: '34px', height: '34px' }}>
+                <img src={logoHoiSinhVien} alt="Logo Hội Sinh viên" />
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '0.68rem', fontWeight: '800', color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Đại học Hùng Vương
+                </div>
+                <div style={{ fontSize: '0.88rem', fontWeight: '800', color: 'var(--text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  Hội Sinh viên trường
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="nav-drawer-close"
+              onClick={() => setIsDrawerOpen(false)}
+              aria-label="Đóng menu"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          <div className="nav-drawer-user">
+            <img
+              src={currentUser.avatar || DEFAULT_AVATAR}
+              alt={currentUser.name}
+              className="user-avatar-badge"
+              style={{ width: '40px', height: '40px' }}
+            />
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ fontSize: '0.9rem', fontWeight: '800', color: 'var(--text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {currentUser.name}
+              </div>
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {currentUser.email}
+              </div>
+            </div>
+          </div>
+
+          <div className="nav-drawer-body">
+            <div className="nav-drawer-section-label">
+              Lựa chọn xét chọn danh hiệu
+            </div>
+
+            <div className="nav-drawer-list">
+              {CATEGORIES.map((cat) => {
+                const isCategoryActive =
+                  selectedCategory === cat.id &&
+                  (currentUser.role === 'student'
+                    ? activeTab === 'student_standards'
+                    : activeTab === 'teacher_review');
+
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    className={`nav-drawer-item ${isCategoryActive ? 'active' : ''}`}
+                    onClick={() => handleChooseCategory(cat.id)}
+                  >
+                    <span className="nav-drawer-item-icon">
+                      {getCategoryIcon(cat.id)}
+                    </span>
+                    <span className="nav-drawer-item-text">
+                      <span className="nav-drawer-item-title">{cat.name}</span>
+                      <span className="nav-drawer-item-desc">{cat.desc}</span>
+                    </span>
+                    <ChevronRight size={16} className="nav-drawer-item-arrow" />
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="nav-drawer-divider" />
+
+            <div className="nav-drawer-section-label">
+              Thông tin & điều hướng
+            </div>
+
+            <div className="nav-drawer-list">
+              {currentUser.role === 'student' && (
+                <>
+                  <button
+                    type="button"
+                    className={`nav-drawer-item ${activeTab === 'student_standards' && !selectedCategory ? 'active' : ''}`}
+                    onClick={() => handleChooseTab('student_standards', true)}
+                  >
+                    <span className="nav-drawer-item-icon">
+                      <UserCheck size={18} />
+                    </span>
+                    <span className="nav-drawer-item-text">
+                      <span className="nav-drawer-item-title">Thông tin sinh viên (Trang đầu)</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`nav-drawer-item ${activeTab === 'student_profile' ? 'active' : ''}`}
+                    onClick={() => handleChooseTab('student_profile', false)}
+                  >
+                    <span className="nav-drawer-item-icon">
+                      <FileText size={18} />
+                    </span>
+                    <span className="nav-drawer-item-text">
+                      <span className="nav-drawer-item-title">Chỉnh sửa thông tin cá nhân</span>
+                    </span>
+                  </button>
+                </>
+              )}
+
+              {currentUser.role === 'teacher' && (
+                <>
+                  <button
+                    type="button"
+                    className={`nav-drawer-item ${activeTab === 'teacher_review' ? 'active' : ''}`}
+                    onClick={() => handleChooseTab('teacher_review')}
+                  >
+                    <span className="nav-drawer-item-icon">
+                      <Users size={18} />
+                    </span>
+                    <span className="nav-drawer-item-text">
+                      <span className="nav-drawer-item-title">Thẩm định hồ sơ</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`nav-drawer-item ${activeTab === 'teacher_analytics' ? 'active' : ''}`}
+                    onClick={() => handleChooseTab('teacher_analytics')}
+                  >
+                    <span className="nav-drawer-item-icon">
+                      <Award size={18} />
+                    </span>
+                    <span className="nav-drawer-item-text">
+                      <span className="nav-drawer-item-title">Báo cáo thống kê</span>
+                    </span>
+                  </button>
+                </>
+              )}
+
+              {currentUser.role === 'admin' && (
+                <>
+                  <button
+                    type="button"
+                    className={`nav-drawer-item ${activeTab === 'admin_dashboard' ? 'active' : ''}`}
+                    onClick={() => handleChooseTab('admin_dashboard')}
+                  >
+                    <span className="nav-drawer-item-icon">
+                      <Settings size={18} />
+                    </span>
+                    <span className="nav-drawer-item-text">
+                      <span className="nav-drawer-item-title">Cấu hình xét chọn</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`nav-drawer-item ${activeTab === 'teacher_review' ? 'active' : ''}`}
+                    onClick={() => handleChooseTab('teacher_review')}
+                  >
+                    <span className="nav-drawer-item-icon">
+                      <Users size={18} />
+                    </span>
+                    <span className="nav-drawer-item-text">
+                      <span className="nav-drawer-item-title">Danh sách hồ sơ</span>
+                    </span>
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </aside>
+      </div>
+    )}
+    </>
   );
 }

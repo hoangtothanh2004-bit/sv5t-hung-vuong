@@ -31,10 +31,17 @@ export default function TeacherReviewPage({
   starJanList = [],
   onUpdateStarJan,
   onOpenStudentDetail,
-  onResetData 
+  onResetData,
+  selectedCategory: controlledCategory,
+  onSelectCategory
 }) {
   // Category tab state: 'sv5t' (Sinh viên 5 tốt) | 'tt5t' (Tập thể 5T) | 'stg' (Sao Tháng Giêng)
-  const [selectedCategory, setSelectedCategory] = useState('sv5t');
+  const [localCategory, setLocalCategory] = useState('sv5t');
+  const selectedCategory = controlledCategory ?? localCategory;
+  const setSelectedCategory = (catId) => {
+    setLocalCategory(catId);
+    if (onSelectCategory) onSelectCategory(catId);
+  };
   const [selectedAcademicYear, setSelectedAcademicYear] = useState('2026 - 2027');
 
   // Filters
