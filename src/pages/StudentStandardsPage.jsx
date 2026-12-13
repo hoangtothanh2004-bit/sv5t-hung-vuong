@@ -22,15 +22,14 @@ import {
   Star,
   User,
   Phone,
-  Mail,
-  Sparkles,
-  Building2
+  Mail
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { STANDARDS, CATEGORIES, COLLECTIVE_STANDARDS, STAR_JAN_STANDARDS } from '../data/criteriaData';
 import { ACADEMIC_YEARS } from '../data/faculties';
 import EvidenceModal from '../components/EvidenceModal';
 import { DEFAULT_AVATAR } from '../utils/avatar';
+import hvuCampus from '../assets/hvu-campus.jpg';
 
 export default function StudentStandardsPage({ 
   student, 
@@ -248,18 +247,14 @@ export default function StudentStandardsPage({
       {/* Trang đầu khi đăng nhập: Chỉ hiển thị phần thông tin sinh viên với bố cục sinh động */}
       {!selectedCategory && (
         <div className="student-hero-card">
-          {/* Top Gradient Cover */}
-          <div className="student-hero-cover">
-            <div className="student-hero-cover-left">
-              <span className="student-hero-org-pill">
-                <Sparkles size={14} />
-                <span>Hội Sinh viên Trường Đại học Hùng Vương</span>
-              </span>
-            </div>
-            <div className="student-hero-council-pill">
-              <Building2 size={14} />
-              <span>Hội đồng xét chọn: <strong>Hội sinh viên trường Đại học Hùng Vương</strong></span>
-            </div>
+          {/* Top School Cover Photo (no text overlay) */}
+          <div className="student-hero-cover student-hero-cover-photo">
+            <img
+              src={hvuCampus}
+              alt="Trường Đại học Hùng Vương"
+              className="student-hero-cover-img"
+              onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = './hvu-campus.jpg'; }}
+            />
           </div>
 
           {/* Card Body */}

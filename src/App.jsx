@@ -6,7 +6,6 @@ import StudentStandardsPage from './pages/StudentStandardsPage';
 import StudentProfilePage from './pages/StudentProfilePage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import StudentDossierDetailModal from './pages/StudentDossierDetailModal';
-import QuickRoleSwitch from './components/QuickRoleSwitch';
 import SyncModal from './components/SyncModal';
 import { DEFAULT_AVATAR } from './utils/avatar';
 import { 
@@ -390,45 +389,6 @@ export default function App() {
     }
   };
 
-  // Quick switch role handler
-  const handleSwitchRole = (role) => {
-    if (role === 'teacher') {
-      const teacherUser = {
-        role: 'teacher',
-        name: 'ThS. Nguyễn Văn Thắng',
-        email: 'thangnv@hvu.edu.vn',
-        title: 'Phó Bí thư Đoàn trường - Trưởng ban Thẩm định SV5T'
-      };
-      setCurrentUser(teacherUser);
-      saveCurrentUser(teacherUser);
-      setActiveTab('teacher_review');
-    } else if (role === 'student') {
-      const s = students[0];
-      const studentUser = {
-        role: 'student',
-        studentId: s?.id || 'hvu-001',
-        name: s?.name || 'Lê Tuấn Thành',
-        email: s?.email || 'letuanthanh2606@gmail.com',
-        title: 'Sinh viên nộp hồ sơ',
-        avatar: s?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
-      };
-      setCurrentUser(studentUser);
-      saveCurrentUser(studentUser);
-      setStudentCategory(null);
-      setActiveTab('student_standards');
-    } else if (role === 'admin') {
-      const adminUser = {
-        role: 'admin',
-        name: 'Đ/c Trần Quốc Tuấn',
-        email: 'doantruong@hvu.edu.vn',
-        title: 'Bí thư Đoàn Thanh niên - Chủ tịch Hội Sinh viên trường'
-      };
-      setCurrentUser(adminUser);
-      saveCurrentUser(adminUser);
-      setActiveTab('admin_dashboard');
-    }
-  };
-
   // Active student object for student view
   const activeStudent = students.find(s => s.id === currentUser?.studentId) || students[0];
 
@@ -540,12 +500,6 @@ export default function App() {
           </>
         )}
       </main>
-
-      {/* Quick Role Switch Floating Bar */}
-      <QuickRoleSwitch 
-        currentUser={currentUser} 
-        onSwitchRole={handleSwitchRole} 
-      />
 
       {/* Detail Modal for Dossier Review (Supports SV5T, TT5T, STG) */}
       {selectedDetailItem && (

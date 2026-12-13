@@ -122,7 +122,7 @@ export default function StudentProfilePage({ student, onUpdateStudent }) {
         </div>
       </div>
 
-      <div className="card" style={{ padding: 0, overflow: 'hidden', border: '1px solid var(--border-color)' }}>
+      <div className="card profile-form-card" style={{ padding: 0, overflow: 'hidden', border: '1px solid var(--border-color)' }}>
         {/* Sub-nav Tabs */}
         <div className="profile-sub-nav" style={{
           display: 'flex',
@@ -178,7 +178,7 @@ export default function StudentProfilePage({ student, onUpdateStudent }) {
 
         {/* Tab 1: Form Thông tin cá nhân (Exact fields according to Item 4) */}
         {activeTab === 'info' && (
-          <form onSubmit={handleSave} style={{ padding: '28px 32px' }}>
+          <form onSubmit={handleSave} className="profile-form-body">
             <div className="form-grid">
               {/* 1. Họ và tên */}
               <div className="form-group">
@@ -279,7 +279,7 @@ export default function StudentProfilePage({ student, onUpdateStudent }) {
               </div>
 
               {/* 7. Khoa (10 lựa chọn các khoa, không để tự nhập) */}
-              <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <div className="form-group form-group-full">
                 <label className="form-label">
                   Khoa đào tạo (Chọn trong 10 khoa trực thuộc) <span className="required">*</span>
                 </label>
