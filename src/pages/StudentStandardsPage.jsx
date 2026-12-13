@@ -29,7 +29,7 @@ import { STANDARDS, CATEGORIES, COLLECTIVE_STANDARDS, STAR_JAN_STANDARDS } from 
 import { ACADEMIC_YEARS } from '../data/faculties';
 import EvidenceModal from '../components/EvidenceModal';
 import { DEFAULT_AVATAR } from '../utils/avatar';
-import hvuCampus from '../assets/hvu-campus.jpg';
+import logoTruong from '../assets/logo-truong.png';
 
 export default function StudentStandardsPage({ 
   student, 
@@ -247,14 +247,16 @@ export default function StudentStandardsPage({
       {/* Trang đầu khi đăng nhập: Chỉ hiển thị phần thông tin sinh viên với bố cục sinh động */}
       {!selectedCategory && (
         <div className="student-hero-card">
-          {/* Top School Cover Photo (no text overlay) */}
-          <div className="student-hero-cover student-hero-cover-photo">
-            <img
-              src={hvuCampus}
-              alt="Trường Đại học Hùng Vương"
-              className="student-hero-cover-img"
-              onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = './hvu-campus.jpg'; }}
-            />
+          {/* Top School Logo Cover (no text) */}
+          <div className="student-hero-cover student-hero-cover-logo">
+            <div className="student-hero-school-emblem">
+              <img
+                src={logoTruong}
+                alt="Logo Trường Đại học Hùng Vương"
+                className="student-hero-school-emblem-img"
+                onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = './logo-truong.png'; }}
+              />
+            </div>
           </div>
 
           {/* Card Body */}
@@ -315,7 +317,7 @@ export default function StudentStandardsPage({
                 </div>
               </div>
 
-              <div className="student-info-tile">
+              <div className="student-info-tile student-info-tile-phone">
                 <div className="student-info-tile-icon tile-green">
                   <Phone size={17} />
                 </div>
