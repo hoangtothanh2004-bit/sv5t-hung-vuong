@@ -29,7 +29,7 @@ import { STANDARDS, CATEGORIES, COLLECTIVE_STANDARDS, STAR_JAN_STANDARDS } from 
 import { ACADEMIC_YEARS } from '../data/faculties';
 import EvidenceModal from '../components/EvidenceModal';
 import { DEFAULT_AVATAR } from '../utils/avatar';
-import logoTruong from '../assets/logo-truong.png';
+import hvuCampus from '../assets/hvu-campus.jpg';
 
 export default function StudentStandardsPage({ 
   student, 
@@ -247,16 +247,14 @@ export default function StudentStandardsPage({
       {/* Trang đầu khi đăng nhập: Chỉ hiển thị phần thông tin sinh viên với bố cục sinh động */}
       {!selectedCategory && (
         <div className="student-hero-card">
-          {/* Top School Logo Cover (no text) */}
-          <div className="student-hero-cover student-hero-cover-logo">
-            <div className="student-hero-school-emblem">
-              <img
-                src={logoTruong}
-                alt="Logo Trường Đại học Hùng Vương"
-                className="student-hero-school-emblem-img"
-                onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = './logo-truong.png'; }}
-              />
-            </div>
+          {/* Top School Campus Cover (no text) */}
+          <div className="student-hero-cover student-hero-cover-photo">
+            <img
+              src={hvuCampus}
+              alt="Trường Đại học Hùng Vương"
+              className="student-hero-cover-img"
+              onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = './hvu-campus.jpg'; }}
+            />
           </div>
 
           {/* Card Body */}
